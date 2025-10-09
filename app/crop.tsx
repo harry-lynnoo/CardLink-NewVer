@@ -146,13 +146,12 @@ export default function CropScreen() {
       <SafeAreaView style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.headerIcon}>
-            <FontAwesome name="arrow-left" size={18} color="#fff" />
+          <TouchableOpacity onPress={() => router.back()} style={styles.backChip}>
+            <FontAwesome name="chevron-left" size={16} color="white" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Crop Business Card</Text>
           <View style={{ width: 36, height: 36, opacity: 0 }} />
         </View>
-        <View style={styles.headerUnderlay} />
 
         {/* Workspace */}
         <View style={styles.canvasWrap}>
@@ -230,6 +229,14 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     fontFamily: "Nunito",
+  },
+  backChip: {
+    width: 28,
+    height: 28,
+    borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.25)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   headerUnderlay: {
     height: 18,

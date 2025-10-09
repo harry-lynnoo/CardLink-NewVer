@@ -1,4 +1,4 @@
-//pull shark
+// app/auth.tsx
 import { MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
@@ -28,7 +28,7 @@ const FIELD_BG = "#F7F7FA";
 const TEXT_MUTED = "rgba(0,0,0,0.55)";
 const BORDER = "rgba(33,59,187,0.18)";
 
-/* ==== Reusable Field (HOISTED / MEMOIZED) ==== */
+/* ==== Reusable Field Component ==== */
 type FieldProps = {
   icon: React.ReactNode;
   placeholder: string;
@@ -116,7 +116,7 @@ const Field = React.memo(function Field({
   );
 });
 
-/* ==== Screen ==== */
+/* ==== Main Screen ==== */
 export default function AuthScreen() {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
@@ -135,8 +135,18 @@ export default function AuthScreen() {
     Animated.spring(logoAnim, { toValue: 1, useNativeDriver: true, friction: 6 }).start();
     Animated.loop(
       Animated.sequence([
-        Animated.timing(breathe, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.timing(breathe, { toValue: 0, duration: 1600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(breathe, {
+          toValue: 1,
+          duration: 1600,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true,
+        }),
+        Animated.timing(breathe, {
+          toValue: 0,
+          duration: 1600,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true,
+        }),
       ])
     ).start();
   }, []);
@@ -155,7 +165,7 @@ export default function AuthScreen() {
     outputRange: ["4%", "52%"],
   });
 
-  // Auth logic
+  // ==== Auth Logic ====
   const handleAuth = async () => {
     if (!email || !password || (!isLogin && !confirm)) {
       return Alert.alert("Error", "Please fill in all fields");
@@ -201,9 +211,8 @@ export default function AuthScreen() {
     >
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={{ flex: 1 }}>
-          {/* =================== FULL-BLEED HERO =================== */}
+          {/* =================== HEADER GRADIENT =================== */}
           <View style={{ height: 200 }}>
-            {/* gradient fills the whole block (no rounded corners) */}
             <LinearGradient
               colors={[BRAND, BRAND_DARK]}
               start={{ x: 0, y: 0 }}
@@ -211,7 +220,7 @@ export default function AuthScreen() {
               style={StyleSheet.absoluteFillObject}
             />
 
-            {/* floating circle accents */}
+            {/* Floating circle accents */}
             <Animated.View
               style={{
                 position: "absolute",
@@ -222,7 +231,12 @@ export default function AuthScreen() {
                 right: 12,
                 top: 24,
                 transform: [
-                  { translateY: breathe.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) },
+                  {
+                    translateY: breathe.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [0, -6],
+                    }),
+                  },
                 ],
               }}
             />
@@ -236,7 +250,12 @@ export default function AuthScreen() {
                 left: 8,
                 top: 80,
                 transform: [
-                  { translateY: breathe.interpolate({ inputRange: [0, 1], outputRange: [0, 5] }) },
+                  {
+                    translateY: breathe.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [0, 5],
+                    }),
+                  },
                 ],
               }}
             />
@@ -250,8 +269,18 @@ export default function AuthScreen() {
               marginTop: -36,
               marginBottom: 18,
               transform: [
-                { scale: logoAnim.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) },
-                { translateY: logoAnim.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) },
+                {
+                  scale: logoAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0.7, 1],
+                  }),
+                },
+                {
+                  translateY: logoAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [20, 0],
+                  }),
+                },
               ],
               opacity: logoAnim,
             }}
@@ -290,11 +319,21 @@ export default function AuthScreen() {
               }}
             />
             <View style={{ flexDirection: "row", width: "100%", height: "100%" }}>
-              <Pressable style={{ flex: 1, alignItems: "center", justifyContent: "center" }} onPress={() => setIsLogin(true)}>
-                <Text style={{ fontFamily: "Nunito", fontSize: 15, color: isLogin ? "#fff" : BRAND }}>Sign in</Text>
+              <Pressable
+                style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+                onPress={() => setIsLogin(true)}
+              >
+                <Text style={{ fontFamily: "Nunito", fontSize: 15, color: isLogin ? "#fff" : BRAND }}>
+                  Sign in
+                </Text>
               </Pressable>
-              <Pressable style={{ flex: 1, alignItems: "center", justifyContent: "center" }} onPress={() => setIsLogin(false)}>
-                <Text style={{ fontFamily: "Nunito", fontSize: 15, color: !isLogin ? "#fff" : BRAND }}>Sign up</Text>
+              <Pressable
+                style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+                onPress={() => setIsLogin(false)}
+              >
+                <Text style={{ fontFamily: "Nunito", fontSize: 15, color: !isLogin ? "#fff" : BRAND }}>
+                  Sign up
+                </Text>
               </Pressable>
             </View>
           </View>
@@ -318,7 +357,11 @@ export default function AuthScreen() {
               secureTextEntry={!showPwd}
               rightIcon={
                 <Pressable onPress={() => setShowPwd(!showPwd)} style={{ padding: 6 }}>
-                  <MaterialIcons name={showPwd ? "visibility" : "visibility-off"} size={20} color={TEXT_MUTED} />
+                  <MaterialIcons
+                    name={showPwd ? "visibility" : "visibility-off"}
+                    size={20}
+                    color={TEXT_MUTED}
+                  />
                 </Pressable>
               }
             />
@@ -332,27 +375,34 @@ export default function AuthScreen() {
                 secureTextEntry={!showConfirm}
                 rightIcon={
                   <Pressable onPress={() => setShowConfirm(!showConfirm)} style={{ padding: 6 }}>
-                    <MaterialIcons name={showConfirm ? "visibility" : "visibility-off"} size={20} color={TEXT_MUTED} />
+                    <MaterialIcons
+                      name={showConfirm ? "visibility" : "visibility-off"}
+                      size={20}
+                      color={TEXT_MUTED}
+                    />
                   </Pressable>
                 }
               />
             )}
 
             {isLogin && (
-              <Text
-                style={{
-                  textAlign: "right",
-                  color: TEXT_MUTED,
-                  fontFamily: "Nunito",
-                  marginTop: 4,
-                  marginBottom: 8,
-                }}
-              >
-                Forgot password?
-              </Text>
+              <Pressable onPress={() => router.push("/forgot-password")}>
+                <Text
+                  style={{
+                    textAlign: "right",
+                    color: BRAND,
+                    fontFamily: "Nunito",
+                    marginTop: 4,
+                    marginBottom: 8,
+                    fontWeight: "600",
+                  }}
+                >
+                  Forgot password?
+                </Text>
+              </Pressable>
             )}
 
-            {/* CTA */}
+            {/* CTA Button */}
             <Animated.View style={{ transform: [{ scale: ctaScale }] }}>
               <Pressable
                 onPress={handleAuth}
@@ -369,8 +419,21 @@ export default function AuthScreen() {
                   elevation: 3,
                 }}
               >
-                <Text style={{ color: "#fff", fontFamily: "Nunito", fontSize: 16, fontWeight: "700" }}>
-                  {loading ? (isLogin ? "Logging in..." : "Creating...") : isLogin ? "Continue" : "Create account"}
+                <Text
+                  style={{
+                    color: "#fff",
+                    fontFamily: "Nunito",
+                    fontSize: 16,
+                    fontWeight: "700",
+                  }}
+                >
+                  {loading
+                    ? isLogin
+                      ? "Logging in..."
+                      : "Creating..."
+                    : isLogin
+                    ? "Continue"
+                    : "Create account"}
                 </Text>
               </Pressable>
             </Animated.View>

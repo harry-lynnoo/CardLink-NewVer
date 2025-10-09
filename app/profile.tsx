@@ -4,14 +4,8 @@ import { FontAwesome } from "@expo/vector-icons";
 import { useNavigation, usePathname, useRouter } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { useEffect, useLayoutEffect, useState } from "react";
-import {
-  Alert,
-  Image,
-  SafeAreaView,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Alert, Image, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const BRAND_BLUE = "#213BBB";
 const CARD_BG = "#FFFFFF";
@@ -81,7 +75,7 @@ export default function Profile() {
           style={{ width: 96, height: 96, borderRadius: 48 }}
         />
         <Text style={{ color: TEXT_PRIMARY }} className="text-lg mt-3 font-nunito font-semibold">
-          {user.name || "USER1"}
+          {user.name || "—"}
         </Text>
         <Text style={{ color: TEXT_SECONDARY }} className="text-sm font-nunito">
           {user.email || "—"}
@@ -91,8 +85,7 @@ export default function Profile() {
       {/* Info Rows */}
       <View className="mt-8 px-4">
         <RowButton icon="pencil" label="Edit Profile" onPress={() => router.push("/edit-profile")} />
-        <RowStatic icon="briefcase" label="Business Detail" />
-        <RowStatic icon="user" label="Account" />
+        <RowButton icon="user" label="Account Detail" onPress={() => router.push("/edit-account")} />
         <RowButton
           icon="sign-out"
           label="Log Out"
@@ -113,7 +106,7 @@ export default function Profile() {
         />
       </View>
 
-      {/* Bottom nav */}
+      {/* Bottom Navigation */}
       <BottomNav />
     </SafeAreaView>
   );
@@ -145,37 +138,14 @@ function RowButton({
       }}
     >
       <FontAwesome name={icon} size={20} color={danger ? DANGER : BRAND_BLUE} />
-      <Text style={{ marginLeft: 14, color: danger ? DANGER : "#111827" }} className="font-nunito text-base flex-1">
+      <Text
+        style={{ marginLeft: 14, color: danger ? DANGER : "#111827" }}
+        className="font-nunito text-base flex-1"
+      >
         {label}
       </Text>
       <FontAwesome name="chevron-right" size={16} color="#9CA3AF" />
     </TouchableOpacity>
-  );
-}
-
-function RowStatic({
-  icon,
-  label,
-}: {
-  icon: React.ComponentProps<typeof FontAwesome>["name"];
-  label: string;
-}) {
-  return (
-    <View
-      style={{
-        backgroundColor: ROW_BG,
-        borderRadius: 16,
-        paddingVertical: 18,
-        paddingHorizontal: 20,
-        marginBottom: 12,
-        flexDirection: "row",
-        alignItems: "center",
-      }}
-    >
-      <FontAwesome name={icon} size={20} color={BRAND_BLUE} />
-      <Text className="ml-3 font-nunito text-base text-gray-900 flex-1">{label}</Text>
-      <FontAwesome name="chevron-right" size={16} color="#9CA3AF" />
-    </View>
   );
 }
 
@@ -235,7 +205,16 @@ function BottomNav({ hidden }: { hidden?: boolean }) {
     );
 
   return (
-    <View style={{ position: "absolute", left: 20, right: 20, bottom: 24, alignItems: "center" }} pointerEvents="box-none">
+    <View
+      style={{
+        position: "absolute",
+        left: 20,
+        right: 20,
+        bottom: 24,
+        alignItems: "center",
+      }}
+      pointerEvents="box-none"
+    >
       <View
         style={{
           backgroundColor: BRAND_BLUE,
@@ -254,8 +233,16 @@ function BottomNav({ hidden }: { hidden?: boolean }) {
         }}
       >
         <Item icon="home" isActive={active === "home"} onPress={() => router.replace("/home")} />
-        <Item icon="address-book-o" isActive={active === "contacts"} onPress={() => router.replace("/contact")} />
-        <Item icon="user-o" isActive={active === "profile"} onPress={() => router.replace("/profile")} />
+        <Item
+          icon="address-book-o"
+          isActive={active === "contacts"}
+          onPress={() => router.replace("/contact")}
+        />
+        <Item
+          icon="user-o"
+          isActive={active === "profile"}
+          onPress={() => router.replace("/profile")}
+        />
       </View>
     </View>
   );

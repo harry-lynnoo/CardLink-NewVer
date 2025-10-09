@@ -146,11 +146,20 @@ export default function AddContactScreen() {
         throw new Error("Could not load contacts for duplicate check");
       }
 
-      const duplicate = existing.find(
-        (c: any) =>
-          (c.email && contactToSave.email && c.email === contactToSave.email) ||
-          (c.phone && contactToSave.phone && c.phone === contactToSave.phone)
-      );
+      // normalize helper (from your friend’s version)
+      const normalize = (s: string) => (s || "").trim().toLowerCase();
+
+      const duplicate = existing.find((c: any) => {
+        const sameEmail =
+          c.email && contactToSave.email && normalize(c.email) === normalize(contactToSave.email);
+        const samePhone =
+          c.phone && contactToSave.phone && normalize(c.phone) === normalize(contactToSave.phone);
+        const sameName =
+          normalize(c.firstName) === normalize(contactToSave.firstName) &&
+          normalize(c.lastName) === normalize(contactToSave.lastName);
+
+        return sameEmail || samePhone || sameName;
+      });
 
       if (duplicate) {
         Alert.alert(
@@ -224,20 +233,11 @@ export default function AddContactScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#f6f7fb" }}>
       {/* Header */}
-      <View
-        style={{
-          backgroundColor: BRAND_BLUE,
-          paddingHorizontal: 20,
-          paddingVertical: 14,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 16,
-        }}
-      >
-        <TouchableOpacity onPress={() => router.back()}>
-          <FontAwesome name="arrow-left" size={20} color="white" />
+      <View style={{ backgroundColor: BRAND_BLUE }} className="px-4 py-6 flex-row items-center">
+        <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Back" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <FontAwesome name="chevron-left" size={20} color="#fff" />
         </TouchableOpacity>
-        <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>Add Contact</Text>
+        <Text className="text-white text-2xl font-nunito font-bold" style={{ marginLeft: 16 }}>Add Contact</Text>
       </View>
 
       <KeyboardAvoidingView
@@ -281,7 +281,7 @@ export default function AddContactScreen() {
                   }}
                 >
                   <ActivityIndicator size="large" color={BRAND_BLUE} />
-                  <Text style={{ color: "#334155", fontWeight: "600" }}>Processing OCR…</Text>
+                  <Text style={{ color: "#334155", fontWeight: "600" }}>Processing…</Text>
                 </View>
               )}
             </View>

@@ -8,10 +8,11 @@ import {
   ActivityIndicator,
   Alert,
   Dimensions,
+  Image,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -26,12 +27,15 @@ const frameHeight = frameWidth * 0.58;
 const BRAND_BLUE = "#213BBB";
 
 export default function ScanScreen() {
-  const [facing] = useState<CameraType>("back"); // fixed to back
+  const [facing] = useState<CameraType>("back");
+  const [torchOn, setTorchOn] = useState(false);
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<any>(null);
   const router = useRouter();
   const navigation = useNavigation();
   const [capturing, setCapturing] = useState(false);
+  const [cameraLocked, setCameraLocked] = useState(false);
+  const [frozenUri, setFrozenUri] = useState<string | null>(null);
 
   // hide default header
   useLayoutEffect(() => {
@@ -63,9 +67,7 @@ export default function ScanScreen() {
 
   // 📤 Upload helper
   const uploadToCloudinary = async (uri: string) => {
-    const base64 = await FileSystem.readAsStringAsync(uri, {
-      encoding: "base64", // ✅ fixed
-    });
+    const base64 = await FileSystem.readAsStringAsync(uri, { encoding: "base64" });
 
     const data = new FormData();
     data.append("file", `data:image/jpeg;base64,${base64}`);
@@ -80,11 +82,8 @@ export default function ScanScreen() {
     );
 
     const json = await res.json();
-    if (json.secure_url) {
-      return json.secure_url;
-    } else {
-      throw new Error("Cloudinary upload failed: " + JSON.stringify(json));
-    }
+    if (json.secure_url) return json.secure_url;
+    throw new Error("Cloudinary upload failed: " + JSON.stringify(json));
   };
 
   // 📸 Capture → crop → upload → go to add-contact
@@ -93,7 +92,14 @@ export default function ScanScreen() {
       try {
         setCapturing(true);
 
+        // Capture the image
         const photo = await cameraRef.current.takePictureAsync({ quality: 1 });
+
+        // Freeze preview & hide frame
+        setFrozenUri(photo.uri);
+        setCameraLocked(true);
+
+        // Crop to frame area
         const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
         const fW = screenWidth * 0.9;
         const fH = fW * 0.6;
@@ -117,65 +123,95 @@ export default function ScanScreen() {
         const cloudinaryUrl = await uploadToCloudinary(cropped.uri);
         router.push({ pathname: "/add-contact", params: { imageUri: cloudinaryUrl } });
       } catch (err) {
-        Alert.alert("Error", "Failed to capture or crop image.");
         console.error(err);
+        Alert.alert("Error", "Failed to capture or crop image.");
         setCapturing(false);
+        setCameraLocked(false);
+        setFrozenUri(null);
       }
     }
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Branded top bar */}
+      {/* Top bar */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backChip}>
-          <FontAwesome name="arrow-left" size={16} color="white" />
+          <FontAwesome name="chevron-left" size={16} color="white" />
         </TouchableOpacity>
+
         <Text style={styles.headerTitle}>CardLink</Text>
-        <View style={{ width: 28 }} />
+
+        {/* Flash toggle */}
+        <TouchableOpacity
+          onPress={() => setTorchOn((prev) => !prev)}
+          style={styles.flashBtn}
+        >
+          <FontAwesome
+            name="bolt"
+            size={18}
+            color={torchOn ? "#FFD700" : "white"}
+          />
+        </TouchableOpacity>
       </View>
 
-      <CameraView
-        style={styles.camera}
-        facing={facing}
-        ref={cameraRef}
-        ratio="16:9"
-      >
-        <View style={styles.overlayContainer}>
-          {/* Dimmed overlay */}
-          <View style={styles.dimOverlay}>
-            <View
-              style={{
-                width: frameWidth,
-                height: frameHeight,
-                borderRadius: 16,
-                backgroundColor: "transparent",
-              }}
-            />
+      {/* ===== CAMERA or FROZEN PREVIEW ===== */}
+      {!cameraLocked ? (
+        <CameraView
+          style={styles.camera}
+          facing={facing}
+          ref={cameraRef}
+          ratio="16:9"
+          enableTorch={torchOn}
+        >
+          <View style={styles.overlayContainer}>
+            {/* Dim overlay with transparent cutout */}
+            <View style={styles.dimOverlay}>
+              <View
+                style={{
+                  width: frameWidth,
+                  height: frameHeight,
+                  borderRadius: 16,
+                  backgroundColor: "transparent",
+                }}
+              />
+            </View>
+
+            {/* Frame outline */}
+            <View style={styles.frame} />
+
+            {/* Hint text */}
+            <Text style={styles.hint}>Place the card inside the frame</Text>
+
+            {/* Scan button */}
+            <TouchableOpacity
+              style={[styles.primaryBtn, capturing && { opacity: 0.6 }, styles.scanBtn]}
+              onPress={takePicture}
+              disabled={capturing}
+            >
+              <FontAwesome name="camera" size={20} color="white" />
+              <Text style={styles.primaryBtnText}>Scan</Text>
+            </TouchableOpacity>
           </View>
-
-          {/* Frame */}
-          <View style={styles.frame} />
-
-          {/* Hint */}
-          <Text style={styles.hint}>Place the card inside the frame</Text>
-
-          {/* Scan button */}
-          <TouchableOpacity
-            style={[
-              styles.primaryBtn,
-              capturing && { opacity: 0.6 },
-              styles.scanBtn,
-            ]}
-            onPress={takePicture}
-            disabled={capturing}
-          >
-            <FontAwesome name="camera" size={20} color="white" />
-            <Text style={styles.primaryBtnText}>Scan</Text>
-          </TouchableOpacity>
+        </CameraView>
+      ) : (
+        // ✅ Frozen captured frame (no frame or hint)
+        <View style={[styles.camera, { position: "relative" }]}>
+          <Image
+            source={{ uri: frozenUri ?? "" }}
+            style={{
+              position: "absolute",
+              width: "100%",
+              height: "100%",
+              top: 0,
+              left: 0,
+              resizeMode: "cover",
+            }}
+          />
         </View>
-      </CameraView>
+      )}
 
+      {/* ===== Loading Overlay ===== */}
       {capturing && (
         <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color="white" />
@@ -213,6 +249,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  flashBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.25)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
 
   overlayContainer: {
     flex: 1,
@@ -220,15 +264,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  // Dim with cutout
   dimOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0,0,0,0.55)",
+    backgroundColor: "rgba(0,0,0,0.25)",
     justifyContent: "center",
     alignItems: "center",
   },
 
-  // Frame
   frame: {
     position: "absolute",
     width: frameWidth,
@@ -250,7 +292,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
 
-  // Scan button (centered)
   scanBtn: {
     position: "absolute",
     bottom: 40,
@@ -274,7 +315,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
-  // ===== Permission state =====
   permissionWrap: {
     marginTop: 40,
     marginHorizontal: 20,
@@ -290,7 +330,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
 
-  // Loader
   loadingOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(33,59,187,0.65)",

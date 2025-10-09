@@ -1,6 +1,6 @@
 //pull shark
 import { FontAwesome } from "@expo/vector-icons";
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
 import { useNavigation, useRouter } from "expo-router";
 import * as SecureStore from "expo-secure-store";
@@ -119,9 +119,9 @@ export default function EditProfileScreen() {
       {/* Consistent top bar with reliable back button */}
       <View style={{ backgroundColor: BRAND_BLUE }} className="px-4 py-6 flex-row items-center">
         <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Back" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <FontAwesome name="arrow-left" size={20} color="#fff" />
+          <FontAwesome name="chevron-left" size={20} color="#fff" />
         </TouchableOpacity>
-        <Text className="text-white text-2xl font-nunito ml-4">Edit Profile</Text>
+        <Text className="text-white text-2xl font-nunito font-bold" style={{ marginLeft: 16 }}>Edit Profile</Text>
       </View>
 
       <View className="px-6 py-8 items-center">

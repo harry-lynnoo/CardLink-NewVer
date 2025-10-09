@@ -183,21 +183,11 @@ export default function EditContactScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#f6f7fb" }}>
       {/* Header (matches Add) */}
-      <View
-        style={{
-          backgroundColor: BRAND_BLUE,
-          paddingHorizontal: 20,
-          paddingVertical: 14,
-          flexDirection: "row",
-          alignItems: "center",
-        }}
-      >
-        <TouchableOpacity onPress={() => router.back()}>
-          <FontAwesome name="arrow-left" size={20} color="white" />
+      <View style={{ backgroundColor: BRAND_BLUE }} className="px-4 py-6 flex-row items-center">
+        <TouchableOpacity onPress={() => router.back()} accessibilityLabel="Back" hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <FontAwesome name="chevron-left" size={20} color="#fff" />
         </TouchableOpacity>
-        <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700", marginLeft: 12 }}>
-          Edit
-        </Text>
+        <Text className="text-white text-2xl font-nunito font-bold" style={{ marginLeft: 16 }}>Edit Contact</Text>
       </View>
 
       <KeyboardAvoidingView

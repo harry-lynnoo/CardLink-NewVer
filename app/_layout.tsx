@@ -3,8 +3,9 @@ import "react-native-gesture-handler"; // 👈 MUST be first
 import "react-native-reanimated"; // 👈 then Reanimated
 
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
-import React from "react";
+import * as Linking from "expo-linking";
+import { Stack, useRouter } from "expo-router";
+import React, { useEffect } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -19,11 +20,48 @@ import "./globals.css"; // Tailwind / NativeWind CSS
 const BRAND_BLUE = "#213BBB";
 
 export default function RootLayout() {
+  const router = useRouter();
   const [fontsLoaded] = useFonts({
     Nunito: require("../assets/fonts/Nunito-Regular.ttf"),
     // NunitoBold: require("../assets/fonts/Nunito-Bold.ttf"),
   });
 
+  /* =====================================================
+     ✅ Deep Link Handling (Reset Password, etc.)
+  ===================================================== */
+  useEffect(() => {
+    const handleDeepLink = ({ url }: { url: string }) => {
+      console.log("🔗 Deep link received:", url);
+      const parsed = Linking.parse(url);
+      const path = parsed.path;
+      const token = parsed.queryParams?.token;
+
+      if (path === "reset-password" && token) {
+        router.push(`/reset-password?token=${token}`);
+      }
+    };
+
+    // Listen to incoming deep links while app is open
+    const subscription = Linking.addEventListener("url", handleDeepLink);
+
+    // ✅ Handle cold start (app opened from a link)
+    Linking.getInitialURL().then((url) => {
+      if (url) {
+        if (url.includes("reset-password")) {
+          console.log("🧹 Clearing cached deep link...");
+          router.replace("/auth"); // or "/home" if already logged in
+        } else {
+          handleDeepLink({ url });
+        }
+      }
+    });
+
+    return () => subscription.remove();
+  }, []);
+
+  /* =====================================================
+     ✅ Layout + Stack Navigator
+  ===================================================== */
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
@@ -36,7 +74,7 @@ export default function RootLayout() {
           }}
         />
 
-        {/* Loader (blocking until fonts load) */}
+        {/* Loader overlay while fonts are loading */}
         {!fontsLoaded && (
           <View
             style={{
